@@ -1,7 +1,7 @@
 {
   "name": "namestation",
-  "version": "1.3.0",
-  "description": "Brand names with domains that are actually available, trademark screening, and shareable shortlists from NameStation.",
+  "version": "1.5.0",
+  "description": "Check names before you commit to one: domains you can register now, trademark screening, and new brand names that pass, with shareable shortlists, naming projects, and contests from NameStation.",
   "author": {
     "name": "NameStation"
   },

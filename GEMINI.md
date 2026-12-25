@@ -10,6 +10,7 @@ The tools below come from NameStation's remote MCP server at `https://api.namest
 - Grok Build: `grok mcp add --transport http namestation https://api.namestation.com/mcp`.
 - Claude, ChatGPT, Grok, Gemini, Cursor, VS Code, and other apps: setup steps at https://www.namestation.com/integrations.
 - Bots and scripts with no person to sign in: the REST API at `https://api.namestation.com/v1` with an API key from https://www.namestation.com/settings/connected-apps.
+- An agent with no key and no browser: `POST https://api.namestation.com/v1/accounts` with the person's `email` (and your `agent_name`). NameStation emails them a 6-digit code. When they give it to you, `POST https://api.namestation.com/v1/accounts/verify` with `email` and `code` returns an API key. The same steps create a new account or connect to an existing one.
 
 ## 1. Get a usable brief
 
@@ -21,7 +22,7 @@ Ask at most two or three short questions when the brief is thin: what it is, who
 |---|---|
 | Names with a domain they can register | `find_available_domains` |
 | Name ideas only, no domain check | `generate_name_ideas` |
-| To check one domain quickly, a list of domains, or names you came up with yourself | `check_domains` (1 to 1,000 a call, no credits) |
+| To check one domain quickly, a list of domains, or names you came up with yourself | `check_domains` (1 to 1,000 a call) |
 | To see every extension one name is free on | `check_all_extensions` (`scope`: `top`, `country`, or `all`) |
 | Your opinion of one specific name | `lookup_domain`: availability, brand analysis, and trademarks |
 | Names like a domain that is taken or too expensive | `find_alternatives` |
@@ -30,7 +31,11 @@ Ask at most two or three short questions when the brief is thin: what it is, who
 | To know if a name is safe to use | `check_trademarks` (up to 10 names) |
 | To keep or share a shortlist | `save_name_list`, then share `share_url` |
 | To add to a list from earlier | `list_name_lists`, then `save_name_list` with `list_id` |
-| To know what they can still spend | `get_account` |
+| To keep the naming work in one place, with their team | `create_project`, then `add_names`, `rate_name`, and `select_winner` (see section 6) |
+| More names than search finds, from people | `publish_contest` on a project (see section 6) |
+| To see the connected account, its credits, and what it can buy | `get_account` |
+| Prices and what each purchase includes | `get_pricing` |
+| More searches, or the paid checks | `purchase` (see section 7) |
 
 Pass the brief as `description`. Use the structured fields instead of stuffing the prompt: `keywords`, `starts_with`, `ends_with`, `min_length`, `max_length`, `style` (`one_word`, `two_words`, `any`), `extensions`, and `exclude` (names already shown or rejected).
 
@@ -40,31 +45,50 @@ When the user asks for more, call the same tool again with every name already sh
 
 ## 4. Present results
 
-- Show 5 to 10 picks. Give each a one-line reason.
+- Show up to 20 picks. Give each a one-line reason.
 - Show the domain and its status as returned. Never claim a domain is available unless the tool returned `available: true`. That includes names you came up with yourself: run `check_domains` on them first, and `check_trademarks` on the ones you recommend as a brand.
+- `unconfirmed` comes from the free check (section 5). Say that no registration was found and that the registrar still has to confirm it, and give the `register_url`.
 - For `for_sale` or `premium` domains, show the price when there is one and say it is a purchase, not a registration.
-- Include `register_url` or `buy_url` when present, and always include `more_url` (or the list's `share_url`) so they can keep going on NameStation.
+- Include `register_url` or `buy_url` when present, and always include `more_url` (or the list's `share_url`, or the project's `url`) so they can keep going on NameStation.
 - Before the user commits to a name, offer `check_trademarks`. Report the verdict (`clear`, `caution`, `risk`) and say it is a screening, not legal advice.
 
-## 5. Handle limits
+## 5. Handle limits, and what a plan adds
 
-- `trial_required`: say NameStation needs a paid plan or its free 3-day trial, and give the `trial_url` from the result. This applies to generating names, checking domains, and screening trademarks.
-- `credits.insufficient`, `credits.org_cap`, or `capped`: say so plainly and give the link the tool returned.
+- `trial_required`, `credits.insufficient`, `credits.org_cap`, or `capped`: say the connected account cannot run that action right now, in the tool's own words, then say what would unlock it. The result lists the options with their prices.
+- Without a plan, `check_domains` still works: up to 100 domains a day, answered from the registries' lists of registered names for .com, .net, .org, .info, .ee, .se, .nu, and .fr. Each comes back `taken` or `unconfirmed`. Other extensions and names over 25 characters come back in `needs_plan`, and `free_checks` shows what is left for the day.
+- What a plan adds: name searches that return only names whose domain can be registered today, live checks on every extension with aftermarket prices, USPTO and EUIPO trademark screens with an AI brand analysis, and alternatives in the same style when a domain is taken. A person can start the free trial from the `trial_url` in the result, or you can buy a month of Pro for them (section 7).
+- When the account runs low, say so before the next search fails, and offer credit packs or a month of Pro.
 - `timeout`: retry once with a smaller `count` or fewer `extensions`.
 - `check_domains` takes up to 1,000 domains a call on any mix of extensions. A big batch on rare extensions can run out of time; those come back in `not_checked`: call again with them before you say anything about them. Above 15 domains the text lists only the available and for-sale ones; the structured result has all of them.
 - Most extensions can be checked. Domains on one NameStation cannot check come back in `unsupported`; tell the user, and suggest a common extension instead. The full list is at https://www.namestation.com/explore/extensions.
 - A domain with status `unchecked` could not be checked this time. Never call it available; try it again in a minute.
-- `find_available_domains` (10 credits) and `find_alternatives` (5 credits) charge only when at least one domain is available. `lookup_domain` charges 5 credits for a new brand analysis and nothing when NameStation already has one; pass `include_analysis: false` to skip it. `credits_charged` and `credits_remaining` are in every result.
+- `include_analysis: false` skips the brand analysis on `lookup_domain`. `include_trademarks: false` skips the trademark screen.
 
-## 6. Answer a naming request on Reddit, X, or Quora
+## 6. Projects and contests
+
+- `create_project` starts a project from the brief (`name`, `description`, `keywords`, `extensions`). Its `url` opens it on NameStation, where the person can invite their team to rate names.
+- `add_names` saves up to 50 names to it; each comes back with a `name_id`. `rate_name` records love, like, or dislike. `list_names` reads them back with ratings. `select_winner` records the chosen name, and `close_project` closes or reopens the project.
+- When search runs dry or the person wants human creativity, offer a naming contest: the naming community sends 150+ names (200+ on Featured and Expert) over 11 days, the person rates them and picks the winner, and every contest includes a month of Pro. `get_pricing` lists the tiers. Create the project with `contest: true` and a clear description, then call `publish_contest` with the `tier` the person picked.
+- A published contest is public. Picking its winner with `select_winner` closes it, and the winner cannot be cleared.
+
+## 7. Buying and paying
+
+- Money moves only when you call `purchase` (`pro_month`, or `credit_pack` with a `quantity`) or `publish_contest`. Tell the person what it costs and what they get, and call it only after they say yes.
+- A month of Pro does not renew. Credit packs are for accounts already on a paid plan; during a free trial the person activates the plan instead.
+- If your client pays with Stripe machine payments (MPP), the first call returns a payment request (`payment_required`). Your MPP client pays it and repeats the same call with the same arguments; the answer has the receipt and what was delivered.
+- Without MPP, call with `payment_method: "checkout_link"` and give the person the Stripe Checkout link. NameStation delivers as soon as they pay.
+- `get_purchase` shows whether it went through: pass the `purchase_id`, or a checkout link's `checkout_id`, as `purchase_id`. Do not buy again while one is pending.
+- Only an owner or admin of the account can buy. If the result says the connection may not buy, tell the person how to allow it, as the result says.
+
+## 8. Answer a naming request on Reddit, X, Quora, LinkedIn, Indie Hackers, or NamePros
 
 When the user points you at a public post where someone asks for name ideas (or asks you to find such posts):
 
 1. Read the post. Work out what is being named, who it is for, the tone, and any domain or budget mentioned. If it is not really a request for names, say so and stop.
 2. Call `find_available_domains` with that brief. If the poster likes a domain that is taken, call `find_alternatives` on it instead. If they have a budget for a premium domain, add `search_aftermarket`.
 3. Keep the 5 to 8 best, run `check_trademarks`, and drop any marked `risk`.
-4. Call `save_name_list` with those names, a one-line note each, and the post URL as `source_url`. The share link is then tagged for that platform.
+4. Call `save_name_list` with those names, a one-line note each, and the post URL as `source_url`. The share link is tagged for that platform. Pass `campaign` and `content` (short slugs such as `repeat_naming_agencies` and `agency_demo_01`) when you are tracking a specific effort.
 5. Draft a reply under 120 words that reads like a helpful person, not an ad: 3 to 5 names with a short reason each, then the share link. No hashtags, no emojis, no hype.
 6. Show the draft to the user. Never post it yourself.
 
-The MCP prompt `answer_naming_request` runs these steps for one post URL.
+The MCP prompt `answer_naming_request` takes a post URL and asks for a draft reply. It does not post anything.

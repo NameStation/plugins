@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.namestation/namestation",
   "title": "NameStation",
-  "description": "Brand names with available domains, aftermarket prices, brand analysis, and trademark checks.",
-  "version": "1.3.0",
+  "description": "Check names before you commit: domains free to register, trademark screens, and new names that pass.",
+  "version": "1.5.0",
   "websiteUrl": "https://www.namestation.com/integrations",
   "icons": [
     {
