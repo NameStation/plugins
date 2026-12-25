@@ -10,18 +10,25 @@ AI assistants are good at inventing names, but they cannot tell whether a domain
 - **Save picks to a NameStation list** and share one link with a cofounder, client, or team.
 - **Run a naming project** from brief to winner: save names, rate them, and pick one, in a project your team can open on NameStation.
 - **Hold a naming contest** where the naming community sends 150+ names in 11 days.
-- **Buy a month of Pro, credit packs, or a contest** when you ask for one. Agents pay with Stripe machine payments (MPP) or give you a Stripe Checkout link.
+- **Add funds or start a contest** when you ask for it. The agent gives you a Stripe Checkout link; nothing is charged inside the chat.
 
 ## Requirements
 
 - A NameStation account. The first time a tool runs, sign in and approve the connection, and choose the organization it uses. An agent can also create the account, or connect to yours, with a code NameStation emails you.
+
+## What it costs
+
+- Calls are paid from a prepaid API balance at a price per call. Every account starts with $1 free, no card needed: about 12 name searches or 500 live domain checks.
+- A name search costs $0.08 and is charged only when it finds a name with an available domain. A live domain check costs $0.002 a domain, a trademark screen $0.005 a name. Saving lists, running projects, and keyword research are free. The full price list is at `https://api.namestation.com/v1/pricing`.
+- Add funds from $50 on the API access page on namestation.com, where you can also turn on auto top-up, set a daily limit, and see what each call cost. A monthly limit for each connected app is in Connected apps.
+- Plans and credits on namestation.com pay for searching on the website, not for calls from an agent.
 
 ## Domain checks
 
 - Most extensions can be checked, from .com, .io, and .ai to country codes. The full list is at [namestation.com/explore/extensions](https://www.namestation.com/explore/extensions).
 - One call covers up to 1,000 domains on any mix of extensions.
 - A domain is only reported available after a live check. One that could not be checked comes back as unchecked, never as available.
-- Live checks need a paid plan or the free trial. Without one, an agent can still check up to 100 domains a day on .com, .net, .org, .info, .ee, .se, .nu, and .fr against the registries' lists of registered names. That says which names are taken; the rest are "unconfirmed" until a registrar or a live check confirms them.
+- Live checks are paid from the API balance. With an empty balance, an agent can still check up to 100 domains a day on .com, .net, .org, .info, .ee, .se, .nu, and .fr against the registries' lists of registered names. That says which names are taken; the rest are "unconfirmed" until a registrar or a live check confirms them.
 
 ## Install
 

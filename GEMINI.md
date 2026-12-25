@@ -10,7 +10,7 @@ The tools below come from NameStation's remote MCP server at `https://api.namest
 - Grok Build: `grok mcp add --transport http namestation https://api.namestation.com/mcp`.
 - Claude, ChatGPT, Grok, Gemini, Cursor, VS Code, and other apps: setup steps at https://www.namestation.com/integrations.
 - Bots and scripts with no person to sign in: the REST API at `https://api.namestation.com/v1` with an API key from https://www.namestation.com/settings/connected-apps.
-- An agent with no key and no browser: `POST https://api.namestation.com/v1/accounts` with the person's `email` (and your `agent_name`). NameStation emails them a 6-digit code. When they give it to you, `POST https://api.namestation.com/v1/accounts/verify` with `email` and `code` returns an API key. The same steps create a new account or connect to an existing one.
+- An agent with no key and no browser: `POST https://api.namestation.com/v1/accounts` with the person's `email` (and your `agent_name`). NameStation emails them a 6-digit code. When they give it to you, `POST https://api.namestation.com/v1/accounts/verify` with `email` and `code` returns an API key. The same steps create a new account or connect to an existing one. A new account starts with $1 of API balance, free and without a card.
 
 ## 1. Get a usable brief
 
@@ -33,9 +33,9 @@ Ask at most two or three short questions when the brief is thin: what it is, who
 | To add to a list from earlier | `list_name_lists`, then `save_name_list` with `list_id` |
 | To keep the naming work in one place, with their team | `create_project`, then `add_names`, `rate_name`, and `select_winner` (see section 6) |
 | More names than search finds, from people | `publish_contest` on a project (see section 6) |
-| To see the connected account, its credits, and what it can buy | `get_account` |
-| Prices and what each purchase includes | `get_pricing` |
-| More searches, or the paid checks | `purchase` (see section 7) |
+| To see the connected account, its API balance, and what was spent | `get_account` |
+| The price of every call, and what each purchase includes | `get_pricing` |
+| More balance to pay for calls | `purchase` with `api_balance` (see section 7) |
 
 Pass the brief as `description`. Use the structured fields instead of stuffing the prompt: `keywords`, `starts_with`, `ends_with`, `min_length`, `max_length`, `style` (`one_word`, `two_words`, `any`), `extensions`, and `exclude` (names already shown or rejected).
 
@@ -52,12 +52,27 @@ When the user asks for more, call the same tool again with every name already sh
 - Include `register_url` or `buy_url` when present, and always include `more_url` (or the list's `share_url`, or the project's `url`) so they can keep going on NameStation.
 - Before the user commits to a name, offer `check_trademarks`. Report the verdict (`clear`, `caution`, `risk`) and say it is a screening, not legal advice.
 
-## 5. Handle limits, and what a plan adds
+## 5. What calls cost, and limits
 
-- `trial_required`, `credits.insufficient`, `credits.org_cap`, or `capped`: say the connected account cannot run that action right now, in the tool's own words, then say what would unlock it. The result lists the options with their prices.
-- Without a plan, `check_domains` still works: up to 100 domains a day, answered from the registries' lists of registered names for .com, .net, .org, .info, .ee, .se, .nu, and .fr. Each comes back `taken` or `unconfirmed`. Other extensions and names over 25 characters come back in `needs_plan`, and `free_checks` shows what is left for the day.
-- What a plan adds: name searches that return only names whose domain can be registered today, live checks on every extension with aftermarket prices, USPTO and EUIPO trademark screens with an AI brand analysis, and alternatives in the same style when a domain is taken. A person can start the free trial from the `trial_url` in the result, or you can buy a month of Pro for them (section 7).
-- When the account runs low, say so before the next search fails, and offer credit packs or a month of Pro.
+- Calls are paid from the account's prepaid API balance in US dollars, at a price per call. A new account starts with $1 free. Plans and credits on namestation.com pay for the website, not for these calls.
+- `keyword_research` and the list, project, and account tools are free. A call that delivers nothing costs nothing. The prices:
+
+| Call | Price |
+|---|---|
+| `find_available_domains` | $0.08 a call, only when it finds a name with an available domain |
+| `generate_name_ideas` | $0.08 a call |
+| `find_alternatives` | $0.04 a call, only when it finds an available alternative |
+| `lookup_domain` | $0.01 a call, plus $0.04 when it writes a new brand analysis |
+| `check_domains`, `check_all_extensions` | $0.002 for each domain checked |
+| `check_trademarks` | $0.005 for each name screened |
+| `search_aftermarket` | $0.01 a call, only when it finds listings |
+
+- `get_pricing` returns the current price list; trust it over this table if they differ.
+- Every paid result states `cost_usd` and `balance_usd`. Before a large batch (hundreds of domains), say what it will cost. When the balance runs low, say so before the next call fails.
+- `balance.insufficient`: the balance cannot pay for the call. Say what the call costs and what is left, and offer to add funds (section 7), or give the person the `topup_url` from the result.
+- `balance.free_paused`: the free balance is paused until the time in `retry_at`, because all free use together has a daily limit. Paid balance is not affected, so adding funds works right away.
+- `limit.daily` or `cap.exceeded`: the account's own daily limit, or this connection's monthly limit, was reached. The person changes them on NameStation (API access, or Settings, Connected apps); say so in the tool's own words.
+- With an empty balance, `check_domains` still works: up to 100 domains a day, answered from the registries' lists of registered names for .com, .net, .org, .info, .ee, .se, .nu, and .fr. Each comes back `taken` or `unconfirmed`. Other extensions and names over 25 characters come back in `needs_live_check`, and `free_checks` shows what is left for the day.
 - `timeout`: retry once with a smaller `count` or fewer `extensions`.
 - `check_domains` takes up to 1,000 domains a call on any mix of extensions. A big batch on rare extensions can run out of time; those come back in `not_checked`: call again with them before you say anything about them. Above 15 domains the text lists only the available and for-sale ones; the structured result has all of them.
 - Most extensions can be checked. Domains on one NameStation cannot check come back in `unsupported`; tell the user, and suggest a common extension instead. The full list is at https://www.namestation.com/explore/extensions.
@@ -73,10 +88,10 @@ When the user asks for more, call the same tool again with every name already sh
 
 ## 7. Buying and paying
 
-- Money moves only when you call `purchase` (`pro_month`, or `credit_pack` with a `quantity`) or `publish_contest`. Tell the person what it costs and what they get, and call it only after they say yes.
-- A month of Pro does not renew. Credit packs are for accounts already on a paid plan; during a free trial the person activates the plan instead.
-- If your client pays with Stripe machine payments (MPP), the first call returns a payment request (`payment_required`). Your MPP client pays it and repeats the same call with the same arguments; the answer has the receipt and what was delivered.
-- Without MPP, call with `payment_method: "checkout_link"` and give the person the Stripe Checkout link. NameStation delivers as soon as they pay.
+- A card is charged only when you call `purchase` or `publish_contest`, or by the auto top-up the person turned on themselves. Tell the person what it costs and what they get, and call it only after they say yes.
+- To add funds, call `purchase` with `product: "api_balance"` and `amount_usd`: whole dollars, 50 or more. It returns a Stripe Checkout link for the person to pay; the balance is there as soon as they do. On that page they can also turn on auto top-up, which refills the balance when it runs low. The balance does not expire.
+- `purchase` also sells a month of Pro (`pro_month`) and credit packs (`credit_pack` with a `quantity`). Those are for searching on namestation.com and do not pay for these calls. A month of Pro does not renew; credit packs are for accounts already on a paid plan.
+- A naming contest (`publish_contest`) can be paid with Stripe machine payments (MPP) when your client has them: the first call returns a payment request (`payment_required`), your MPP client pays it and repeats the same call with the same arguments. Without MPP, call with `payment_method: "checkout_link"` and give the person the Stripe Checkout link. NameStation delivers as soon as they pay.
 - `get_purchase` shows whether it went through: pass the `purchase_id`, or a checkout link's `checkout_id`, as `purchase_id`. Do not buy again while one is pending.
 - Only an owner or admin of the account can buy. If the result says the connection may not buy, tell the person how to allow it, as the result says.
 

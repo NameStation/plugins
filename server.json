@@ -3,7 +3,7 @@
   "name": "com.namestation/namestation",
   "title": "NameStation",
   "description": "Check names before you commit: domains free to register, trademark screens, and new names that pass.",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "websiteUrl": "https://www.namestation.com/integrations",
   "icons": [
     {

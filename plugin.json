@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "namestation",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Check names before you commit to one: domains you can register now, trademark screening, and new brand names that pass, with shareable shortlists, naming projects, and contests from NameStation.",
   "author": {
     "name": "NameStation",
@@ -89,10 +89,10 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "The app takes no payment inside ChatGPT and starts no subscription. When the person asks to buy a month of Pro, credit packs, or a naming contest, it returns a Stripe Checkout link on namestation.com where they pay. People sign in with their NameStation account."
+        "commerce_description": "The app takes no payment inside ChatGPT and starts no subscription. Calls are paid from a prepaid balance on the person's NameStation account, which starts with $1 free. When the person asks to add funds or to start a naming contest, it returns a Stripe Checkout link on namestation.com where they pay. People sign in with their NameStation account."
       },
       "publication": {
-        "release_notes": "Any connected account can now check up to 100 domains a day: check_domains says which names are already registered, and marks the rest unconfirmed until a live check or a registrar confirms them."
+        "release_notes": "Calls are now paid per call from a prepaid balance on the NameStation account, with $1 free to start and no plan needed. Every paid result states what it cost and what is left, and get_pricing lists the price of each call."
       }
     }
   }
