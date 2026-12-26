@@ -24,9 +24,7 @@
   "mcp_servers": {
     "namestation": {
       "url": "https://api.namestation.com/mcp",
-      "auth": {
-        "type": "dynamic_client_registration"
-      }
+      "auth_type": "dynamic_client_registration"
     }
   }
 }
