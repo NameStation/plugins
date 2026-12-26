@@ -92,10 +92,10 @@ When the user asks for more, call the same tool again with every name already sh
 
 ## 7. Buying and paying
 
-- A card is charged only when you call `purchase` or `publish_contest`, or by the auto top-up the person turned on themselves. Tell the person what it costs and what they get, and call it only after they say yes.
+- You never charge a card yourself. `purchase` and `publish_contest` return a Stripe Checkout link, and the card is charged when the person pays it. The only other charge is the auto top-up, if the person turned it on. Tell the person what it costs and what they get, and call either one only after they say yes.
 - To add funds, call `purchase` with `product: "api_balance"` and `amount_usd`: whole dollars, 50 or more. It returns a Stripe Checkout link for the person to pay; the balance is there as soon as they do. On that page they can also turn on auto top-up, which refills the balance when it runs low. The balance does not expire.
 - `purchase` also sells a month of Pro (`pro_month`) and credit packs (`credit_pack` with a `quantity`). Those are for searching on namestation.com and do not pay for these calls. A month of Pro does not renew; credit packs are for accounts already on a paid plan.
-- A naming contest (`publish_contest`) can be paid with Stripe machine payments (MPP) when your client has them: the first call returns a payment request (`payment_required`), your MPP client pays it and repeats the same call with the same arguments. Without MPP, call with `payment_method: "checkout_link"` and give the person the Stripe Checkout link. NameStation delivers as soon as they pay.
+- A naming contest is paid the same way: `publish_contest` returns a Stripe Checkout link for the person, and the contest opens as soon as they pay.
 - `get_purchase` shows whether it went through: pass the `purchase_id`, or a checkout link's `checkout_id`, as `purchase_id`. Do not buy again while one is pending.
 - Only an owner or admin of the account can buy. If the result says the connection may not buy, tell the person how to allow it, as the result says.
 
