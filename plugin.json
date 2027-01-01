@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "namestation",
-  "version": "1.6.1",
-  "description": "Check names before you commit to one: domains you can register now, trademark screening, and new brand names that pass, with shareable shortlists, naming projects, and contests from NameStation.",
+  "version": "1.6.2",
+  "description": "Domain research for naming: brand names with a domain you can register now, live checks for names you already have, trademark screening, shareable shortlists, naming projects, and contests from NameStation.",
   "author": {
     "name": "NameStation",
     "url": "https://www.namestation.com"
@@ -15,8 +15,8 @@
     "com.openai": {
       "interface": {
         "displayName": "NameStation",
-        "shortDescription": "Check names, find new ones",
-        "longDescription": "Check business, product, and brand names with NameStation before you commit to one. See a domain as available only when it can be registered today, screen a shortlist against USPTO and EUIPO trademarks, and find new names that pass. Save the picks to a NameStation list you can share, and run a naming project or contest your team can follow on NameStation.",
+        "shortDescription": "Domain research for naming",
+        "longDescription": "Let NameStation do the domain research for a business, product, or brand name. Find new names whose domain can be registered today, check the names you already have, and screen a shortlist against USPTO and EUIPO trademarks. Save the picks to a NameStation list you can share, and run a naming project or contest your team can follow on NameStation.",
         "developerName": "NameStation",
         "category": "Productivity",
         "capabilities": ["Check domains", "Screen trademarks", "Generate names", "Save lists", "Run naming projects"],
@@ -92,7 +92,7 @@
         "commerce_description": "The app takes no payment inside ChatGPT and starts no subscription. Calls are paid from a prepaid balance on the person's NameStation account, which starts with $1 free. When the person asks to add funds or to start a naming contest, it returns a Stripe Checkout link on namestation.com where they pay. People sign in with their NameStation account."
       },
       "publication": {
-        "release_notes": "The naming skill now says how a contest is paid: NameStation returns a Stripe Checkout link, and the contest opens once the person has paid. Calls are paid per call from a prepaid balance on the NameStation account, with $1 free to start and no plan needed. Every paid result states what it cost and what is left, and get_pricing lists the price of each call."
+        "release_notes": "New descriptions and README: they now start with what NameStation does, the domain research for a naming job, from writing names to checking every domain live. The tools, their prices, and sign-in have not changed. Calls are paid per call from a prepaid balance on the NameStation account, with $1 free to start and no plan needed."
       }
     }
   }

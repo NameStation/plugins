@@ -1,6 +1,6 @@
 ---
 name: namestation-naming
-description: Check names before anyone commits to one (which domains can be registered now, on every extension or the aftermarket, and whether a USPTO or EUIPO trademark is in the way), generate brand names whose domain is available, analyze a domain, save shareable shortlists, run naming projects and contests, and add funds or buy a contest with the connected NameStation account. Calls are paid per call from a prepaid balance, with $1 free to start. Use when the user wants a business, product, or brand name, wants names you or they came up with checked, wants a domain they can register or a naming contest, or wants to answer someone's public request for name ideas.
+description: Do the domain research for a naming job with NameStation. Find brand names whose domain can be registered now, check names you or the user already have (which domains can be registered now, on every extension or the aftermarket, and whether a USPTO or EUIPO trademark is in the way), analyze a domain, save shareable shortlists, run naming projects and contests, and add funds or buy a contest with the connected NameStation account. Calls are paid per call from a prepaid balance, with $1 free to start. Use when the user wants a business, product, or brand name, wants names you or they came up with checked, wants a domain they can register or a naming contest, or wants to answer someone's public request for name ideas.
 ---
 
 # NameStation naming

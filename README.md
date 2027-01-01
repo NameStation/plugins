@@ -1,12 +1,17 @@
 # NameStation plugins
 
-Official [NameStation](https://www.namestation.com) plugin for AI assistants and coding agents.
+**Domain research for naming, inside your AI assistant.** The official [NameStation](https://www.namestation.com) plugin.
 
-AI assistants are good at inventing names, but they cannot tell whether a domain is taken, so many of the domains they suggest were registered years ago. This plugin connects your agent to NameStation, which checks every domain live. Your agent can:
+The good .coms aren't all taken. You're just checking them one at a time. Tell your assistant what you are naming, and NameStation runs the search: it writes names, checks every domain live, drops the ones that are taken, and tries again with a different approach. You steer and pick.
 
-- **Check the names your assistant thinks up.** When the agent brainstorms names itself, it checks their domains with NameStation and tells you which are available, taken, or listed for sale, with the price.
+An assistant on its own cannot see which domains are registered: of 100 names one suggested to us, 56 already had a registered .com.
+
+With the plugin, your assistant can:
+
+- **Find names with a domain you can register today.** Describe the business, product, or brand, then ask for shorter, warmer, or more like your favorite. Names you have already seen are left out.
+- **Replace a name that is taken.** Get available names in the same style, or look at domains for sale with their prices.
+- **Check names you already have,** including the ones your assistant made up.
 - **Screen a shortlist for trademarks** against USPTO and EUIPO records before anyone gets attached to a name.
-- **Generate brand names with domains you can register today.** NameStation's generator writes the names and checks each domain before the agent calls it available.
 - **Save picks to a NameStation list** and share one link with a cofounder, client, or team.
 - **Run a naming project** from brief to winner: save names, rate them, and pick one, in a project your team can open on NameStation.
 - **Hold a naming contest** where the naming community sends 150+ names in 11 days.
@@ -46,7 +51,7 @@ AI assistants are good at inventing names, but they cannot tell whether a domain
 
 The plugin adds the remote NameStation MCP server at `https://api.namestation.com/mcp`, so there is nothing to run locally. The first time a tool runs, you sign in to NameStation and approve the connection.
 
-Setup guides for ChatGPT, Claude, Gemini, Grok, Slack, Windsurf, Antigravity, and the REST API are at [namestation.com/integrations](https://www.namestation.com/integrations).
+Setup guides for ChatGPT, Claude, Gemini, Grok, Windsurf, Antigravity, and the REST API are at [namestation.com/integrations](https://www.namestation.com/integrations).
 
 ## What to ask
 
